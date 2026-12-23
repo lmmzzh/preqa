@@ -1,23 +1,18 @@
 # PreQA
 
-**An iOS developer's last check before QA.** Ask an AI coding client to explore a reversible flow, or import your own test results. Get an offline HTML report with clickable evidence, missing checks and separate retest counts.
+**Catch bugs before QA.** Ask your AI coding client to walk through an iOS flow, or import existing XCUITest results. Get a local HTML report that keeps failures, missing evidence, and retests separate.
 
-[简体中文](README.zh-CN.md) · [Sample report](examples/sample-report.html) · [iOS setup](docs/ios-setup.md) · [Evidence format](docs/evidence.md) · [Release](https://github.com/lmmzzh/preqa/releases/tag/v0.1.0)
+[**Open the live sample ↗**](https://lmmzzh.github.io/preqa/)　·　[Quick install](#install-010)　·　[iOS setup](docs/ios-setup.md)　·　[简体中文](README.zh-CN.md)
 
-## Choose a starting point
+[![22-second walkthrough of a real PocketDemo simulator check followed by a synthetic missing item and a missing screenshot. Open the live report.](assets/demo.gif)](https://lmmzzh.github.io/preqa/)
 
-| Goal | What you need |
-| --- | --- |
-| Read the demo | Browser only. Download the repo and open `examples/sample-report.html` with its sibling files. |
-| Import portable evidence | macOS, Node.js 22.14+ and the CLI. No npm account, AI key, app server or connected device. |
-| Explore on a simulator | Above plus Xcode, iOS runtime, a runnable app and an AI client with local CLI access and working simulator controls. No XCTest target required. |
-| Check an XCUITest run | An existing test target, named exports and actions. Install Xcode for .xcresult cross-checks. Running on hardware also requires pairing and signing. |
+The walkthrough starts with real [PocketDemo](examples/PocketDemo) simulator captures, then switches to **synthetic Pocket Lists data**. [Explore the report](https://lmmzzh.github.io/preqa/) and compare `retain` with `cancel` to see why a missing item and a missing screenshot get different verdicts. No installation required.
 
-The Skill coordinates existing tools. The CLI verifies records and generates reports locally. It does not control a phone itself. A PRD, OpenSpec specifications and Figma designs are optional. No separate PreQA MCP server is required. Client model access and privacy settings remain your responsibility.
+[iOS · v0.1.0](https://github.com/lmmzzh/preqa/releases/tag/v0.1.0) · macOS · Node.js 22.14+ · [MIT](LICENSE) · [Evidence format](docs/evidence.md)
 
 ## Install 0.1.0
 
-Check `node -v` or [install Node.js](https://nodejs.org/en/download). Run as your normal user. This command downloads a pinned installer, checks its SHA-256 and runs it. It leaves the script in a temporary directory for inspection.
+On macOS, check `node -v` or [install Node.js](https://nodejs.org/en/download). Run as your normal user. This command downloads a pinned installer, checks its SHA-256 and runs it. It leaves the script in a temporary directory for inspection.
 
 ```sh
 (set -eu; d=$(mktemp -d); cd "$d"; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/lmmzzh/preqa/releases/download/v0.1.0/install.sh -o install.sh; echo '41b7bc1741130169ba1760a06af2f921b61a58c469baf6e29f969b5c5c44e789  install.sh' | shasum -a 256 -c -; bash install.sh)
@@ -26,6 +21,17 @@ Check `node -v` or [install Node.js](https://nodejs.org/en/download). Run as you
 Prefer a manual install? Download **install.sh**, **SHA256SUMS** and **preqa-v0.1.0.tar.gz** from the [same release](https://github.com/lmmzzh/preqa/releases/tag/v0.1.0). Inspect the script and verify its digest against the pinned value above. In that directory run `shasum -a 256 -c SHA256SUMS && bash install.sh --local .`. The checksums detect changed bytes. They are not an independent publisher signature.
 
 If needed run `export PATH="$HOME/.local/bin:$PATH"`. The installer never edits your shell startup files. Run `preqa --version` and expect 0.1.0.
+
+## Choose a starting point
+
+| Goal | What you need |
+| --- | --- |
+| Read the demo | [Open the sample](https://lmmzzh.github.io/preqa/) in a browser, or open `examples/sample-report.html` in a local checkout. |
+| Import portable evidence | macOS, Node.js 22.14+ and the CLI. No npm account, AI key, app server or connected device. |
+| Explore on a simulator | Above plus Xcode, iOS runtime, a runnable app and an AI client with local CLI access and working simulator controls. No XCTest target required. |
+| Check an XCUITest run | An existing test target, named exports and actions. Install Xcode for .xcresult cross-checks. Running on hardware also requires pairing and signing. |
+
+The Skill coordinates existing tools. The CLI verifies records and generates reports locally. It does not control a phone itself. A PRD, OpenSpec specifications and Figma designs are optional. No separate PreQA MCP server is required. Client model access and privacy settings remain your responsibility.
 
 ## Try a real check
 
