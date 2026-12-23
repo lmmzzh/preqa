@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "id": "demo",
+  "project": "Pocket Lists · Synthetic demo",
+  "build": "1.0 (1)",
+  "scope": "Offline demonstration only",
+  "gaps": [
+    "No live device, service or authentication checks."
+  ],
+  "cases": [
+    {
+      "id": "open",
+      "required": true,
+      "expected": "Open the sample list",
+      "source": "Sample story 1",
+      "checks": [
+        "visible"
+      ],
+      "evidence": [
+        "list"
+      ]
+    },
+    {
+      "id": "retain",
+      "required": true,
+      "expected": "Keep the original item after a rejected edit",
+      "source": "Sample story 2",
+      "checks": [
+        "preserved"
+      ],
+      "evidence": [
+        "feedback"
+      ]
+    },
+    {
+      "id": "cancel",
+      "required": true,
+      "expected": "Return without changes",
+      "source": "Sample story 3",
+      "checks": [
+        "returned"
+      ],
+      "evidence": [
+        "cancelled"
+      ]
+    }
+  ],
+  "sessions": [
+    {
+      "id": "morning",
+      "kind": "sim",
+      "role": "initial",
+      "device": "Example Simulator",
+      "os": "18.0",
+      "round": 1,
+      "folder": "sim",
+      "cases": [
+        "open",
+        "retain",
+        "cancel"
+      ]
+    }
+  ]
+}
