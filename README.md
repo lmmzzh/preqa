@@ -13,7 +13,7 @@
 | Explore on a simulator | Above plus Xcode, iOS runtime, a runnable app and an AI client with local CLI access and working simulator controls. No XCTest target required. |
 | Check an XCUITest run | An existing test target, named exports and actions. Install Xcode for .xcresult cross-checks. Running on hardware also requires pairing and signing. |
 
-The Skill coordinates existing tools. The CLI verifies records and generates reports locally. It does not control a phone itself. No AppPilot, Figma or OpenSpec dependency. Client model access and privacy settings remain your responsibility.
+The Skill coordinates existing tools. The CLI verifies records and generates reports locally. It does not control a phone itself. A PRD, OpenSpec specifications and Figma designs are optional. No separate PreQA MCP server is required. Client model access and privacy settings remain your responsibility.
 
 ## Install 0.1.0
 

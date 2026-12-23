@@ -13,7 +13,7 @@
 | 让 AI 操作模拟器 | 再准备完整 Xcode、iOS 运行时、可启动的 App 和能调用本地 CLI 及模拟器交互工具的 AI 客户端。无需先建测试目标。 |
 | 核对真机回归 | 已有 XCUITest、命名附件和动作日志。核对 .xcresult 时需要 Xcode。在设备上执行还需要完成配对、签名和开发者模式设置。 |
 
-0.1.0 由 Skill 引导已有客户端，CLI 负责校验与报告。CLI 本身不直接操控手机。不强制依赖 AppPilot、PRD、OpenSpec、Figma 或独立 MCP 服务。缺少产品资料时按探索测试记录。
+0.1.0 由 Skill 引导已有客户端，CLI 负责校验与报告。CLI 本身不直接操控手机。PRD、OpenSpec 和 Figma 均为可选资料，无需单独部署 PreQA MCP 服务。缺少产品资料时按探索测试记录。
 
 ## 一次安装
 
