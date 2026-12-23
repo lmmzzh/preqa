@@ -1,0 +1,17 @@
+[
+  {
+    "step": "open",
+    "action": "open sample",
+    "observed": "one item"
+  },
+  {
+    "step": "retain",
+    "action": "reject synthetic edit",
+    "observed": "empty list"
+  },
+  {
+    "step": "cancel",
+    "action": "cancel",
+    "observed": "capture lost"
+  }
+]
