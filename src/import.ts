@@ -182,12 +182,40 @@ function native(root: string, dir: string, p: Plan, s: Session) {
       row.reason = msg
       row.status =
         c.blockedBy && msg.includes(c.blockedBy) ? 'BLOCKED' : 'REVIEW'
-      for (const img of d.images.filter(
-        (i: any) => i.name === 'Unexpected screen' || i.name === 'Check failed',
-      )) {
-        must(label(img.sha256), 'Missing failure image hash')
-        take(img.file, img.name, img.sha256)
+      const dedicated = (name: string) =>
+        name === 'Unexpected screen' || name === 'Check failed'
+      const images: { name: string; file: string; sha256: string }[] = d.images
+      const errors: string[] = []
+      let captured = 0
+      function keep(img: (typeof images)[number], title: string) {
+        try {
+          must(label(img.sha256), 'Missing failure image hash')
+          take(img.file, title, img.sha256)
+          captured++
+        } catch (error) {
+          errors.push(title + ' — ' + message(error))
+        }
       }
+      for (const img of images)
+        if (dedicated(img.name)) keep(img, img.name)
+
+      // Exported images have no test identifier. Only a single test can
+      // claim its planned steps, and a failure can precede later captures.
+      if (results.length === 1) {
+        for (const name of c.evidence) {
+          if (dedicated(name)) continue
+          const matches = images.filter((img) => img.name === name)
+          if (matches.length > 1)
+            errors.push('Ambiguous step screenshot: ' + name)
+          else if (matches.length === 1)
+            keep(matches[0], 'Step screenshot · ' + name)
+        }
+      }
+      if (errors.length) {
+        row.status = 'INCOMPLETE'
+        row.reason += '\n' + errors.join('\n')
+      }
+      if (!captured) row.reason += '\nNo screenshot available for this test.'
       return
     }
     must(!test.errorMessages?.length, 'Unexpected error in passing test')

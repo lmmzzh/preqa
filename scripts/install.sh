@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 umask 077
-version=0.1.0
+version=0.1.1
 localdir=
 if [[ ${1:-} == --version ]]; then version=${2:?version required}
 elif [[ ${1:-} == --local ]]; then localdir=${2:?directory required}

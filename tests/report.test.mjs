@@ -154,3 +154,206 @@ for (const [name, mutate] of Object.entries({
     assert.equal(ingest(f.plan, f.dir).code, 2)
   })
 }
+
+function interrupted() {
+  const f = fixture(phone)
+  f.plan.cases[0].evidence = ['Initial', 'Settled']
+  f.data.images[0].name = 'Initial'
+  f.data.result = 'Failed'
+  Object.assign(f.data.counts, { passed: 0, failed: 1 })
+  Object.assign(f.data.results[0], {
+    state: 'Failed',
+    errorMessages: ['Interrupted during lookup'],
+  })
+  save(
+    path.join(f.dir, 'phone/actions.txt'),
+    "Test Case '-[DemoUI.Demo testOpen]' failed (1.000 seconds).",
+  )
+  return f
+}
+
+function capture(f, name, file = 'b.png') {
+  const dir = path.join(f.dir, 'phone')
+  fs.copyFileSync(path.join(dir, 'a.png'), path.join(dir, file))
+  f.data.images.push({ ...f.data.images[0], name, file })
+}
+
+function importPhone(f) {
+  save(path.join(f.dir, 'phone/results.json'), f.data)
+  return ingest(f.plan, f.dir)
+}
+
+const images = (row) => row.files.filter((file) => file.file.endsWith('.png'))
+const report = (result) =>
+  fs.readFileSync(path.join(result.dir, 'report.html'), 'utf8')
+
+test('failed Xcode test keeps an exported step without requiring later steps', () => {
+  const f = interrupted()
+  const result = importPhone(f)
+  const row = result.rows[0]
+  assert.equal(result.code, 3)
+  assert.equal(row.raw, 'Failed')
+  assert.equal(row.status, 'REVIEW')
+  assert.equal(row.reason, 'Interrupted during lookup')
+  assert.equal(images(row).length, 1)
+  const [image] = images(row)
+  assert.equal(image.name, 'Step screenshot · Initial')
+  assert.equal(image.sha256, f.data.images[0].sha256)
+  const html = report(result)
+  assert.ok(html.includes('src="morning/' + image.file + '"'))
+  assert.ok(html.includes(image.name))
+  assert.ok(!html.includes('Settled'))
+  assert.deepEqual(importPhone(f), result)
+  fs.unlinkSync(path.join(result.dir, 'morning', image.file))
+  const regenerated = render(f.plan.id)
+  assert.equal(regenerated.code, 2)
+  assert.ok(!report(regenerated).includes(image.file))
+})
+
+test('an interrupted test without any capture still requires review', () => {
+  const f = interrupted()
+  f.data.images = []
+  const result = importPhone(f)
+  assert.equal(result.code, 3)
+  assert.equal(images(result.rows[0]).length, 0)
+  assert.match(report(result), /Interrupted during lookup\s+No screenshot available/)
+})
+
+for (const name of ['Check failed', 'Unexpected screen']) {
+  test('failure attachment is shown once even when planned: ' + name, () => {
+    const f = interrupted()
+    f.plan.cases[0].evidence.push(name)
+    capture(f, name)
+    const mixed = importPhone(f)
+    assert.equal(mixed.code, 3)
+    assert.deepEqual(images(mixed.rows[0]).map((i) => i.name), [
+      name,
+      'Step screenshot · Initial',
+    ])
+    const only = interrupted()
+    only.data.images[0].name = name
+    assert.deepEqual(images(importPhone(only).rows[0]).map((i) => i.name), [name])
+  })
+}
+
+test('step screenshot does not change a known blocker', () => {
+  const f = interrupted()
+  f.plan.cases[0].blockedBy = 'Interrupted during'
+  const result = importPhone(f)
+  assert.equal(result.code, 2)
+  assert.equal(result.rows[0].status, 'BLOCKED')
+  assert.equal(result.rows[0].reason, 'Interrupted during lookup')
+  assert.equal(images(result.rows[0]).length, 1)
+})
+
+test('steps follow plan order, escape labels, and allow identical pixels', () => {
+  const f = interrupted()
+  f.plan.cases[0].evidence.push('<End>')
+  capture(f, '<End>')
+  capture(f, 'initial', 'different-case.png')
+  capture(f, 'Private', 'unrelated.png')
+  f.data.images.reverse()
+  // A missing unplanned file must not be read.
+  fs.unlinkSync(path.join(f.dir, 'phone/unrelated.png'))
+  const result = importPhone(f)
+  assert.equal(result.code, 3)
+  const steps = images(result.rows[0])
+  assert.deepEqual(steps.map((i) => i.name), [
+    'Step screenshot · Initial',
+    'Step screenshot · <End>',
+  ])
+  assert.equal(steps[0].file, steps[1].file)
+  assert.match(report(result), /Step screenshot · &lt;End&gt;/)
+  assert.doesNotMatch(report(result), /<End>/)
+})
+
+for (const [problem, change, diagnosis] of [
+  ['ambiguous', (f) => capture(f, 'Initial'), /Ambiguous step/],
+  ['missing', (_, file) => fs.unlinkSync(file), /unreadable/],
+  ['no hash', (f) => delete f.data.images[0].sha256, /Missing failure image hash/],
+  ['hash mismatch', (f) => (f.data.images[0].sha256 = 'stale'), /Digest mismatch/],
+  ['invalid PNG', (f, file) => {
+    const invalid = Buffer.from('invalid')
+    save(file, invalid)
+    f.data.images[0].sha256 = sha(invalid)
+  }, /Invalid PNG/],
+  ['oversized', (_, file) => fs.truncateSync(file, 32 * 1024 * 1024 + 1), /32 MiB/],
+  ['outside folder', (f) => (f.data.images[0].file = '../a.png'), /escapes/],
+  ['symlink', (f, file) => {
+    fs.symlinkSync('a.png', file + '.png')
+    f.data.images[0].file = 'a.png.png'
+  }, /Symlink/],
+]) {
+  test('bad step preserves the XCTest failure: ' + problem, () => {
+    const f = interrupted()
+    change(f, path.join(f.dir, 'phone/a.png'))
+    const result = importPhone(f)
+    const row = result.rows[0]
+    assert.equal(result.code, 2)
+    assert.equal(row.raw, 'Failed')
+    assert.equal(row.status, 'INCOMPLETE')
+    assert.match(row.reason, /Interrupted during lookup/)
+    assert.match(row.reason, diagnosis)
+    assert.equal(images(row).length, 0)
+    const files = fs.readdirSync(path.join(result.dir, 'morning/files'))
+    assert.ok(!files.some((name) => name.endsWith('.png')))
+  })
+}
+
+test('one corrupt image does not hide a later valid step', () => {
+  const f = interrupted()
+  capture(f, 'Settled')
+  f.data.images[0].sha256 = 'stale'
+  const result = importPhone(f)
+  assert.equal(result.code, 2)
+  assert.deepEqual(images(result.rows[0]).map((i) => i.name), [
+    'Step screenshot · Settled',
+  ])
+})
+
+for (const shared of [false, true]) {
+  test('no step reassignment in a multi-test export, shared name: ' + shared, () => {
+    const f = interrupted()
+    const second = {
+      ...f.plan.cases[0],
+      id: 'other',
+      test: 'Demo/testOther()',
+      evidence: [shared ? 'Initial' : 'Other'],
+    }
+    f.plan.cases.push(second)
+    f.plan.sessions[0].cases.push(second.id)
+    Object.assign(f.data.counts, { total: 2, passed: 1 })
+    f.data.results.push({ identifier: second.test, state: 'Passed' })
+    if (!shared) capture(f, 'Other')
+    capture(f, 'Check failed', 'c.png')
+    fs.appendFileSync(
+      path.join(f.dir, 'phone/actions.txt'),
+      '\nTap "List"\n' + "Test Case '-[DemoUI.Demo testOther]' passed (1.000 seconds).",
+    )
+    const result = importPhone(f)
+    assert.equal(result.code, 3)
+    const [failed, passed] = result.rows
+    assert.deepEqual(images(failed).map((i) => i.name), ['Check failed'])
+    assert.equal(passed.status, 'PASS')
+    assert.deepEqual(images(passed).map((i) => i.name), second.evidence)
+  })
+}
+
+test('a historical failed snapshot cannot be backfilled under the same ID', () => {
+  const f = interrupted()
+  const { dir } = importPhone(f)
+  // Recreate the old snapshot: the export had Initial, the row did not.
+  const file = path.join(dir, 'morning/rows.json')
+  const snapshot = JSON.parse(fs.readFileSync(file))
+  const row = snapshot.rows[0]
+  const [image] = images(row)
+  fs.unlinkSync(path.join(dir, 'morning', image.file))
+  row.files = row.files.filter((i) => i !== image)
+  save(file, snapshot)
+  const original = render(f.plan.id)
+  assert.equal(original.code, 3)
+  assert.throws(() => importPhone(f), /Conflicting import/)
+  assert.deepEqual(render(f.plan.id), original)
+  f.plan.id += 'New'
+  assert.equal(images(importPhone(f).rows[0]).length, 1)
+})

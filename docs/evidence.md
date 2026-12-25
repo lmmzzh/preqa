@@ -42,6 +42,16 @@ Export the test's own named attachments and filtered actions from Xcode. Supply 
 
 Its case sets `test` to the exact identifier, e.g. `SampleTests/testOpen()`, `evidence` to the list of exact exported image names, and optionally `actions` to literal action markers inside this test's log segment. The optional `blockedBy` is a specific error substring for a known prerequisite failure. Never use an assertion message for it. Failed native tests with no matching blocker require review. The original state stays visible.
 
+### Screenshots from interrupted tests (0.1.1)
+
+For a failed test in a single-test session, export only that attempt's attachments. PreQA keeps the dedicated images named `Unexpected screen` and `Check failed` first. It also keeps available planned images with exact, case-sensitive names, in plan order. Each is labeled `Step screenshot` with its original name. A step image shows an observation during the test. Its position does not establish capture time or the moment of failure. A dedicated image listed in the plan appears only once.
+
+If the test stopped before a planned capture, leave that image out of the export. Missing steps alone do not change REVIEW or BLOCKED. If no screenshot is available, the report says so. An ambiguous step name or a declared attachment that fails validation yields INCOMPLETE with the test error and attachment diagnostics. Passed tests still require every planned capture.
+
+In multi-test exports, the image list has no test identifiers. Failed rows keep only the dedicated images under the existing session-wide convention. These images may belong to another test. Use separate sessions and exports for unambiguous attribution. To review an older failure with the new rules, import a copy under a fresh run ID. Existing snapshots are never backfilled.
+
+### Example export
+
 ```json
 {
   "build":"1.0 (1)", "scheme":"SampleUI", "device":"Example phone", "os":"18.0",
