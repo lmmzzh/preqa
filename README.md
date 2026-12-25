@@ -8,19 +8,19 @@
 
 The walkthrough starts with real [PocketDemo](examples/PocketDemo) simulator captures, then switches to **synthetic Pocket Lists data**. [Explore the report](https://lmmzzh.github.io/preqa/) and compare `retain` with `cancel` to see why a missing item and a missing screenshot get different verdicts. No installation required.
 
-[iOS · v0.1.0](https://github.com/lmmzzh/preqa/releases/tag/v0.1.0) · macOS · Node.js 22.14+ · [MIT](LICENSE) · [Evidence format](docs/evidence.md)
+[iOS · v0.1.1](https://github.com/lmmzzh/preqa/releases/tag/v0.1.1) · macOS · Node.js 22.14+ · [MIT](LICENSE) · [Evidence format](docs/evidence.md)
 
-## Install 0.1.0
+## Install 0.1.1
 
 On macOS, check `node -v` or [install Node.js](https://nodejs.org/en/download). Run as your normal user. This command downloads a pinned installer, checks its SHA-256 and runs it. It leaves the script in a temporary directory for inspection.
 
 ```sh
-(set -eu; d=$(mktemp -d); cd "$d"; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/lmmzzh/preqa/releases/download/v0.1.0/install.sh -o install.sh; echo '41b7bc1741130169ba1760a06af2f921b61a58c469baf6e29f969b5c5c44e789  install.sh' | shasum -a 256 -c -; bash install.sh)
+(set -eu; d=$(mktemp -d); cd "$d"; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/lmmzzh/preqa/releases/download/v0.1.1/install.sh -o install.sh; echo 'c566455393b9074edc75e7903edde024d63913809b4e90b28f3d86494bce9a0f  install.sh' | shasum -a 256 -c -; bash install.sh)
 ```
 
-Prefer a manual install? Download **install.sh**, **SHA256SUMS** and **preqa-v0.1.0.tar.gz** from the [same release](https://github.com/lmmzzh/preqa/releases/tag/v0.1.0). Inspect the script and verify its digest against the pinned value above. In that directory run `shasum -a 256 -c SHA256SUMS && bash install.sh --local .`. The checksums detect changed bytes. They are not an independent publisher signature.
+Prefer a manual install? Download **install.sh**, **SHA256SUMS** and **preqa-v0.1.1.tar.gz** from the [same release](https://github.com/lmmzzh/preqa/releases/tag/v0.1.1). Inspect the script and verify its digest against the pinned value above. In that directory run `shasum -a 256 -c SHA256SUMS && bash install.sh --local .`. The checksums detect changed bytes. They are not an independent publisher signature.
 
-If needed run `export PATH="$HOME/.local/bin:$PATH"`. The installer never edits your shell startup files. Run `preqa --version` and expect 0.1.0.
+If needed run `export PATH="$HOME/.local/bin:$PATH"`. The installer never edits your shell startup files. Run `preqa --version` and expect 0.1.1.
 
 ## Choose a starting point
 

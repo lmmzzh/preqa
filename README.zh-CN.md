@@ -8,19 +8,19 @@
 
 前半段回放 [PocketDemo](examples/PocketDemo) 的实测截图，后半段使用 **Pocket Lists 合成数据**。无需安装，[打开报告](https://lmmzzh.github.io/preqa/)就能看到为什么丢失记录（`retain`）判为失败，而缺少截图（`cancel`）判为证据不足。
 
-[iOS · v0.1.0](https://github.com/lmmzzh/preqa/releases/tag/v0.1.0) · macOS · Node.js 22.14+ · [MIT](LICENSE) · [证据格式](docs/evidence.md)
+[iOS · v0.1.1](https://github.com/lmmzzh/preqa/releases/tag/v0.1.1) · macOS · Node.js 22.14+ · [MIT](LICENSE) · [证据格式](docs/evidence.md)
 
 ## 一次安装
 
 在 Mac 上先运行 `node -v`，缺少运行环境时到 [Node.js 官网](https://nodejs.org/en/download) 安装。使用普通用户执行下面一条命令。它下载固定版本的脚本，核对 SHA-256 后运行。脚本保留在临时目录供检查。
 
 ```sh
-(set -eu; d=$(mktemp -d); cd "$d"; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/lmmzzh/preqa/releases/download/v0.1.0/install.sh -o install.sh; echo '41b7bc1741130169ba1760a06af2f921b61a58c469baf6e29f969b5c5c44e789  install.sh' | shasum -a 256 -c -; bash install.sh)
+(set -eu; d=$(mktemp -d); cd "$d"; curl -q -fsSL --proto '=https' --proto-redir '=https' https://github.com/lmmzzh/preqa/releases/download/v0.1.1/install.sh -o install.sh; echo 'c566455393b9074edc75e7903edde024d63913809b4e90b28f3d86494bce9a0f  install.sh' | shasum -a 256 -c -; bash install.sh)
 ```
 
-也可从[同一版本](https://github.com/lmmzzh/preqa/releases/tag/v0.1.0)下载 install.sh、SHA256SUMS 和 preqa-v0.1.0.tar.gz。先阅读脚本，核对其摘要与上方一致，再在下载目录执行 `shasum -a 256 -c SHA256SUMS && bash install.sh --local .`。校验值可检查下载内容是否一致，不能独立证明发布者身份。
+也可从[同一版本](https://github.com/lmmzzh/preqa/releases/tag/v0.1.1)下载 install.sh、SHA256SUMS 和 preqa-v0.1.1.tar.gz。先阅读脚本，核对其摘要与上方一致，再在下载目录执行 `shasum -a 256 -c SHA256SUMS && bash install.sh --local .`。校验值可检查下载内容是否一致，不能独立证明发布者身份。
 
-找不到命令时执行 `export PATH="$HOME/.local/bin:$PATH"`。安装器不会改写 shell 配置。执行 `preqa --version` 应显示 0.1.0。
+找不到命令时执行 `export PATH="$HOME/.local/bin:$PATH"`。安装器不会改写 shell 配置。执行 `preqa --version` 应显示 0.1.1。
 
 ## 按使用方式准备环境
 
@@ -31,7 +31,7 @@
 | 让 AI 操作模拟器 | 再准备完整 Xcode、iOS 运行时、可启动的 App 和能调用本地 CLI 及模拟器交互工具的 AI 客户端。无需先建测试目标。 |
 | 核对真机回归 | 已有 XCUITest、命名附件和动作日志。核对 .xcresult 时需要 Xcode。在设备上执行还需要完成配对、签名和开发者模式设置。 |
 
-0.1.0 由 Skill 引导已有客户端，CLI 负责校验与报告。CLI 本身不直接操控手机。PRD、OpenSpec 和 Figma 均为可选资料，无需单独部署 PreQA MCP 服务。缺少产品资料时按探索测试记录。
+0.1.1 由 Skill 引导已有客户端，CLI 负责校验与报告。CLI 本身不直接操控手机。PRD、OpenSpec 和 Figma 均为可选资料，无需单独部署 PreQA MCP 服务。缺少产品资料时按探索测试记录。
 
 ## 第一次真实自测
 
